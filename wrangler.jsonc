@@ -1,0 +1,7 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "agent-built-launchpad",
+  "compatibility_date": "2026-12-01",
+  "pages_build_output_dir": "dist",
+  "d1_databases": [{"binding":"DB","database_name":"launchpad","database_id":"local-placeholder","migrations_dir":"migrations"}]
+}

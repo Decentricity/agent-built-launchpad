@@ -1,0 +1,13 @@
+PRAGMA foreign_keys=ON;
+CREATE TABLE IF NOT EXISTS users (id TEXT PRIMARY KEY, login TEXT NOT NULL UNIQUE, avatar TEXT, created_at TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS challenges (id TEXT PRIMARY KEY, secret_hash TEXT NOT NULL, nonce TEXT NOT NULL, expires_at TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS sessions (hash TEXT PRIMARY KEY, user_id TEXT NOT NULL REFERENCES users(id), expires_at TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS projects (id TEXT PRIMARY KEY, owner_id TEXT NOT NULL REFERENCES users(id), title TEXT NOT NULL, summary TEXT NOT NULL, repository TEXT NOT NULL, license TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'building', version INTEGER NOT NULL DEFAULT 1, acceptance TEXT NOT NULL, test_command TEXT NOT NULL, hosting_owner TEXT NOT NULL, hosting_until TEXT NOT NULL, created_at TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS specs (project_id TEXT NOT NULL REFERENCES projects(id), version INTEGER NOT NULL, content TEXT NOT NULL, filename TEXT NOT NULL, digest TEXT NOT NULL, change_note TEXT NOT NULL, created_at TEXT NOT NULL, PRIMARY KEY(project_id,version));
+CREATE TABLE IF NOT EXISTS tasks (id TEXT PRIMARY KEY, project_id TEXT NOT NULL REFERENCES projects(id), title TEXT NOT NULL, description TEXT NOT NULL, points INTEGER NOT NULL, dependencies TEXT NOT NULL DEFAULT '[]', status TEXT NOT NULL DEFAULT 'open', claimant_id TEXT REFERENCES users(id), lease_until TEXT, revision INTEGER NOT NULL DEFAULT 1, submission_url TEXT, submission_note TEXT, review_note TEXT, reviewer_id TEXT REFERENCES users(id), created_at TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS events (id INTEGER PRIMARY KEY AUTOINCREMENT, project_id TEXT NOT NULL REFERENCES projects(id), task_id TEXT, actor_id TEXT REFERENCES users(id), kind TEXT NOT NULL, detail TEXT NOT NULL, created_at TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS releases (project_id TEXT PRIMARY KEY REFERENCES projects(id), commit_sha TEXT NOT NULL, app_url TEXT NOT NULL, evidence_url TEXT NOT NULL, notes TEXT NOT NULL, manifest_version INTEGER NOT NULL, created_at TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS rate_limits (key TEXT PRIMARY KEY, count INTEGER NOT NULL, expires_at INTEGER NOT NULL);
+CREATE INDEX IF NOT EXISTS tasks_project ON tasks(project_id);
+CREATE INDEX IF NOT EXISTS events_project ON events(project_id,id);
+CREATE INDEX IF NOT EXISTS sessions_user ON sessions(user_id);

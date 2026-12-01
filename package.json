@@ -1,0 +1,18 @@
+{
+  "name": "agent-built-launchpad",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "dev": "npm run build && wrangler pages dev dist --port 8788",
+    "db:local": "wrangler d1 execute launchpad --local --file migrations/0001.sql",
+    "test": "node --test tests/*.test.mjs",
+    "deploy": "npm run build && wrangler pages deploy dist"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0",
+    "miniflare": "5.20261127.1-beta",
+    "wrangler": "4.169.1"
+  }
+}
